@@ -1,0 +1,729 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>幽光角色卡生成</title>
+    <script src="https://html2canvas.hertzen.com/dist/html2canvas.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Microsoft YaHei', sans-serif;
+        }
+        
+        body {
+            background-color: #0a0a1a;
+            color: #e0e0ff;
+            padding: 15px;
+            line-height: 1.6;
+            background-image: 
+                radial-gradient(rgba(0, 225, 255, 0.1) 1px, transparent 1px),
+                radial-gradient(rgba(180, 70, 255, 0.1) 1px, transparent 1px);
+            background-size: 30px 30px;
+            background-position: 0 0, 15px 15px;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        
+        .declaration {
+            background-color: rgba(20, 0, 30, 0.9);
+            border-radius: 8px;
+            padding: 15px;
+            margin-bottom: 20px;
+            position: relative;
+            overflow: hidden;
+            border: 2px solid #ff00ff;
+            box-shadow: 0 0 15px rgba(255, 0, 255, 0.7);
+        }
+        
+        .declaration h2 {
+            color: #ff00ff;
+            text-shadow: 0 0 10px #ff00ff;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+        }
+        
+        .declaration h2::before {
+            content: "⚠️ ";
+            margin-right: 8px;
+        }
+        
+        .declaration ul {
+            margin-left: 20px;
+            margin-bottom: 10px;
+        }
+        
+        .declaration li {
+            margin-bottom: 8px;
+            color: #ff99ff;
+        }
+        
+        .title {
+            text-align: center;
+            font-size: 1.8rem;
+            margin-bottom: 25px;
+            text-shadow: 0 0 10px #5e00ff, 0 0 20px #0084ff;
+            padding: 15px;
+            font-weight: bold;
+            background: rgba(15, 10, 40, 0.7);
+            border-radius: 10px;
+            border: 1px solid #5e00ff;
+        }
+        
+        .card {
+            background-color: rgba(10, 15, 30, 0.8);
+            border-radius: 8px;
+            padding: 15px;
+            margin-bottom: 20px;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .neon-border {
+            position: relative;
+            padding: 3px;
+            border-radius: 10px;
+            background: linear-gradient(90deg, #ff00cc, #3333ff, #00ccff, #ff00cc);
+            background-size: 300% 300%;
+            animation: neonFlow 4s ease infinite;
+            box-shadow: 0 0 10px rgba(90, 50, 255, 0.7), 
+                        0 0 20px rgba(90, 50, 255, 0.5),
+                        0 0 30px rgba(90, 50, 255, 0.3);
+        }
+        
+        @keyframes neonFlow {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+        
+        .card-content {
+            background-color: rgba(15, 20, 40, 0.95);
+            border-radius: 8px;
+            padding: 15px;
+            height: 100%;
+        }
+        
+        h2 {
+            font-size: 1.3rem;
+            margin-bottom: 15px;
+            color: #00ccff;
+            text-shadow: 0 0 5px #00ccff;
+            display: flex;
+            align-items: center;
+            padding-bottom: 5px;
+            border-bottom: 1px solid rgba(90, 50, 255, 0.5);
+        }
+        
+        h2::before {
+            margin-right: 10px;
+            font-size: 1.2em;
+        }
+        
+        .input-group {
+            margin-bottom: 15px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-size: 0.95rem;
+            color: #a0a0ff;
+        }
+        
+        input, textarea, select {
+            width: 100%;
+            padding: 12px;
+            background-color: rgba(30, 35, 60, 0.8);
+            border: 1px solid #5e00ff;
+            border-radius: 6px;
+            color: #e0e0ff;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+        }
+        
+        input:focus, textarea:focus, select:focus {
+            outline: none;
+            border-color: #00ccff;
+            box-shadow: 0 0 10px rgba(0, 204, 255, 0.5);
+        }
+        
+        textarea {
+            min-height: 120px;
+            resize: vertical;
+        }
+        
+        .char-count {
+            text-align: right;
+            font-size: 0.85rem;
+            color: #8080ff;
+            margin-top: 8px;
+        }
+        
+        .checkbox-group {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+            gap: 12px;
+            margin-top: 15px;
+        }
+        
+        .checkbox-item {
+            display: flex;
+            align-items: center;
+            padding: 5px;
+            border-radius: 4px;
+            transition: all 0.3s ease;
+        }
+        
+        .checkbox-item:hover {
+            background: rgba(90, 50, 255, 0.2);
+        }
+        
+        .checkbox-item input {
+            width: auto;
+            margin-right: 10px;
+            cursor: pointer;
+        }
+        
+        .checkbox-item label {
+            margin-bottom: 0;
+            cursor: pointer;
+        }
+        
+        .btn {
+            background: linear-gradient(90deg, #5e00ff, #00a2ff);
+            color: white;
+            border: none;
+            padding: 14px 25px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 1.1rem;
+            text-shadow: 0 0 5px rgba(0, 0, 0, 0.5);
+            box-shadow: 0 0 15px rgba(90, 50, 255, 0.7);
+            transition: all 0.3s ease;
+            display: block;
+            margin: 25px auto;
+            width: 220px;
+        }
+        
+        .btn:hover {
+            box-shadow: 0 0 20px rgba(90, 50, 255, 0.9);
+            transform: translateY(-3px);
+        }
+        
+        .grid-container {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 20px;
+        }
+        
+        @media (min-width: 768px) {
+            .grid-container {
+                grid-template-columns: 1fr 1fr;
+            }
+            
+            .title {
+                font-size: 2.2rem;
+            }
+        }
+        
+        .preview-card {
+            display: none;
+            background-color: rgba(20, 25, 50, 0.95);
+            padding: 25px;
+            border-radius: 10px;
+            margin-top: 30px;
+            border: 1px solid #5e00ff;
+            box-shadow: 0 0 20px rgba(90, 50, 255, 0.6);
+            position: relative;
+        }
+        
+        .preview-title {
+            text-align: center;
+            color: #00ccff;
+            margin-bottom: 25px;
+            text-shadow: 0 0 10px #00ccff;
+            font-size: 1.8rem;
+            padding-bottom: 15px;
+            border-bottom: 1px solid rgba(90, 50, 255, 0.5);
+        }
+        
+        .preview-content {
+            line-height: 1.8;
+            padding: 20px;
+            background-color: rgba(15, 20, 40, 0.8);
+            border-radius: 8px;
+            font-size: 1.05rem;
+        }
+        
+        .preview-content strong {
+            color: #00ffcc;
+        }
+        
+        .preview-content h3 {
+            color: #ff66ff;
+            margin: 15px 0 10px;
+            font-size: 1.2rem;
+            border-left: 3px solid #ff00ff;
+            padding-left: 10px;
+        }
+        
+        .save-options {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            margin-top: 25px;
+            flex-wrap: wrap;
+        }
+        
+        .save-btn {
+            background: linear-gradient(90deg, #ff00cc, #3333ff);
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 1rem;
+            text-shadow: 0 0 5px rgba(0, 0, 0, 0.5);
+            box-shadow: 0 0 12px rgba(90, 50, 255, 0.7);
+            transition: all 0.3s ease;
+            min-width: 140px;
+        }
+        
+        .save-btn:hover {
+            box-shadow: 0 0 20px rgba(90, 50, 255, 0.9);
+            transform: translateY(-3px);
+        }
+        
+        .save-btn.jpg {
+            background: linear-gradient(90deg, #ff5500, #ffaa00);
+        }
+        
+        .save-btn.png {
+            background: linear-gradient(90deg, #00cc66, #00ffaa);
+        }
+        
+        .save-btn.txt {
+            background: linear-gradient(90deg, #0072ff, #00c6ff);
+        }
+        
+        .quality-notice {
+            text-align: center;
+            font-size: 0.95rem;
+            color: #a0a0ff;
+            margin-top: 15px;
+        }
+        
+        .high-quality {
+            color: #00ffcc;
+            font-weight: bold;
+        }
+        
+        .required::after {
+            content: " *";
+            color: #ff3366;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- 使用限制声明 -->
+        <div class="declaration">
+            <h2> 使用限制声明 ⚠️</h2>
+            <p>欢迎各位的创建，我们不支持创建的场景如下：</p>
+            <ul>
+                <li>涉及18岁以下角色的不适场景</li>
+                <li>涉及现实中真实人物/组织的场景</li>
+                <li>过分暴露的场景</li>
+                <li>性暗示内容</li>
+                <li>🥩卡等引导性内容</li>
+                <li>直白的性描述内容，擦边内容，隐晦替换词内容</li>
+            </ul>
+        </div>
+        
+        <div class="title">✨ 幽光角色卡生成 ✨</div>
+        
+        <div class="neon-border">
+            <div class="card">
+                <div class="card-content">
+                    <h2>👤 身份设定</h2>
+                    <div class="input-group">
+                        <label for="gender"><strong>性别：</strong></label>
+                        <select id="gender">
+                            <option value="男">男</option>
+                            <option value="女">女</option>
+                        </select>
+                    </div>
+                    <div class="input-group">
+                        <label for="name" class="required"><strong>名字：</strong></label>
+                        <input type="text" id="name" placeholder="请输入TA的名字">
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="neon-border">
+            <div class="card">
+                <div class="card-content">
+                    <h2>🎭 性格</h2>
+                    <p>请选择角色性格（最多5个）</p>
+                    <div class="checkbox-group">
+                        <div class="checkbox-item">
+                            <input type="checkbox" id="trait1" value="占有欲">
+                            <label for="trait1">占有欲</label>
+                        </div>
+                        <div class="checkbox-item">
+                            <input type="checkbox" id="trait2" value="清冷">
+                            <label for="trait2">清冷</label>
+                        </div>
+                        <div class="checkbox-item">
+                            <input type="checkbox" id="trait3" value="善良">
+                            <label for="trait3">善良</label>
+                        </div>
+                        <div class="checkbox-item">
+                            <input type="checkbox" id="trait4" value="腹黑">
+                            <label for="trait4">腹黑</label>
+                        </div>
+                        <div class="checkbox-item">
+                            <input type="checkbox" id="trait5" value="偏执">
+                            <label for="trait5">偏执</label>
+                        </div>
+                        <div class="checkbox-item">
+                            <input type="checkbox" id="trait6" value="温柔">
+                            <label for="trait6">温柔</label>
+                        </div>
+                        <div class="checkbox-item">
+                            <input type="checkbox" id="trait7" value="毒舌">
+                            <label for="trait7">毒舌</label>
+                        </div>
+                        <div class="checkbox-item">
+                            <input type="checkbox" id="trait8" value="病娇">
+                            <label for="trait8">病娇</label>
+                        </div>
+                        <div class="checkbox-item">
+                            <input type="checkbox" id="trait9" value="傲娇">
+                            <label for="trait9">傲娇</label>
+                        </div>
+                        <div class="checkbox-item">
+                            <input type="checkbox" id="trait10" value="高冷">
+                            <label for="trait10">高冷</label>
+                        </div>
+                        <div class="checkbox-item">
+                            <input type="checkbox" id="trait11" value="冷酷">
+                            <label for="trait11">冷酷</label>
+                        </div>
+                        <div class="checkbox-item">
+                            <input type="checkbox" id="trait12" value="禁欲">
+                            <label for="trait12">禁欲</label>
+                        </div>
+                        <div class="checkbox-item">
+                            <input type="checkbox" id="trait13" value="疯批">
+                            <label for="trait13">疯批</label>
+                        </div>
+                        <div class="checkbox-item">
+                            <input type="checkbox" id="trait14" value="忠诚">
+                            <label for="trait14">忠诚</label>
+                        </div>
+                        <div class="checkbox-item">
+                            <input type="checkbox" id="trait15" value="张扬">
+                            <label for="trait15">张扬</label>
+                        </div>
+                        <div class="checkbox-item">
+                            <input type="checkbox" id="trait16" value="桀骜不驯">
+                            <label for="trait16">桀骜不驯</label>
+                        </div>
+                        <div class="checkbox-item">
+                            <input type="checkbox" id="trait17" value="高岭之花">
+                            <label for="trait17">高岭之花</label>
+                        </div>
+                        <div class="checkbox-item">
+                            <input type="checkbox" id="trait18" value="凉薄">
+                            <label for="trait18">凉薄</label>
+                        </div>
+                        <div class="checkbox-item">
+                            <input type="checkbox" id="trait19" value="傲慢">
+                            <label for="trait19">傲慢</label>
+                        </div>
+                        <div class="checkbox-item">
+                            <input type="checkbox" id="trait20" value="沉稳">
+                            <label for="trait20">沉稳</label>
+                        </div>
+                        <div class="checkbox-item">
+                            <input type="checkbox" id="trait21" value="矜贵">
+                            <label for="trait21">矜贵</label>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="grid-container">
+            <div class="neon-border">
+                <div class="card">
+                    <div class="card-content">
+                        <h2>📝 人物基础设定 <span class="char-count">(0/1650)</span></h2>
+                        <p>影响人物整体塑造，人物对自己的长期清晰认知。</p>
+                        <p>该处填写：身份、职业、性格、说话风格、世界观、人物关系等；</p>
+                        <p>这里称Ai为"你"，称聊天的人为"用户"</p>
+                        <div class="input-group">
+                            <textarea id="basic-setting" placeholder="请输入人物基础设定..." maxlength="1650"></textarea>
+                            <div class="char-count"><span id="basic-count">0</span>/1650</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="neon-border">
+                <div class="card">
+                    <div class="card-content">
+                        <h2>📖 人物故事背景 <span class="char-count">(0/9999)</span></h2>
+                        <p>人物对自己及身边事件的长期记忆。</p>
+                        <p>该处填写：人物经历、生平故事、人物能力、周边人物关系介绍等</p>
+                        <p>这里称Ai为"你"，称聊天的人为"用户"</p>
+                        <div class="input-group">
+                            <textarea id="background" placeholder="请输入人物故事背景..." maxlength="9999"></textarea>
+                            <div class="char-count"><span id="bg-count">0</span>/9999</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="neon-border">
+            <div class="card">
+                <div class="card-content">
+                    <h2>🎯 人物介绍 <span class="char-count">(0/1000)</span></h2>
+                    <p>角色的相关介绍，在首页和聊天页面展示。</p>
+                    <p>介绍只是对用户展示，并不会对Ai人设产生效果。</p>
+                    <p>请勿和上面的设定一致，避免被抄袭；</p>
+                    <p>请勿和身份设定一样，这里的你指用户主控。</p>
+                    <div class="input-group">
+                        <textarea id="introduction" placeholder="请输入人物介绍..." maxlength="1000"></textarea>
+                        <div class="char-count"><span id="intro-count">0</span>/1000</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="neon-border">
+            <div class="card">
+                <div class="card-content">
+                    <h2>💬 聊天开场白 <span class="char-count">(0/300)</span></h2>
+                    <p>TA主动跟用户打招呼的第一句话。</p>
+                    <div class="input-group">
+                        <textarea id="opening" placeholder="请输入聊天开场白..." maxlength="300"></textarea>
+                        <div class="char-count"><span id="opening-count">0</span>/300</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <button class="btn" id="generate-btn">生成角色卡 ✨</button>
+        
+        <div class="preview-card neon-border" id="preview">
+            <div class="preview-title">👁️ 角色卡人设</div>
+            <div class="preview-content" id="preview-content">
+                <!-- 预览内容将通过JavaScript动态生成 -->
+            </div>
+            
+            <!-- 保存选项区域 -->
+            <div class="save-options">
+                <button class="save-btn jpg" id="save-jpg">保存为JPG</button>
+                <button class="save-btn png" id="save-png">保存为PNG</button>
+                <button class="save-btn txt" id="save-txt">保存为TXT</button>
+            </div>
+            <div class="quality-notice">
+                提示：我们使用<span class="high-quality">高质量渲染技术</span>，确保图片清晰度
+            </div>
+        </div>
+    </div>
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // 字符计数功能
+            const basicSetting = document.getElementById('basic-setting');
+            const background = document.getElementById('background');
+            const introduction = document.getElementById('introduction');
+            const opening = document.getElementById('opening');
+            
+            const basicCount = document.getElementById('basic-count');
+            const bgCount = document.getElementById('bg-count');
+            const introCount = document.getElementById('intro-count');
+            const openingCount = document.getElementById('opening-count');
+            
+            function updateCharCount(element, counterElement) {
+                counterElement.textContent = element.value.length;
+            }
+            
+            basicSetting.addEventListener('input', function() {
+                updateCharCount(this, basicCount);
+            });
+            
+            background.addEventListener('input', function() {
+                updateCharCount(this, bgCount);
+            });
+            
+            introduction.addEventListener('input', function() {
+                updateCharCount(this, introCount);
+            });
+            
+            opening.addEventListener('input', function() {
+                updateCharCount(this, openingCount);
+            });
+            
+            // 初始化字符计数
+            updateCharCount(basicSetting, basicCount);
+            updateCharCount(background, bgCount);
+            updateCharCount(introduction, introCount);
+            updateCharCount(opening, openingCount);
+            
+            // 性格选择限制（最多5个）
+            const traits = document.querySelectorAll('.checkbox-item input');
+            traits.forEach(trait => {
+                trait.addEventListener('change', function() {
+                    const checkedTraits = document.querySelectorAll('.checkbox-item input:checked');
+                    if (checkedTraits.length > 5) {
+                        this.checked = false;
+                        alert('最多只能选择5个性格特征！');
+                    }
+                });
+            });
+            
+            // 生成预览（核心修复：添加名字必填校验）
+            const generateBtn = document.getElementById('generate-btn');
+            const preview = document.getElementById('preview');
+            const previewContent = document.getElementById('preview-content');
+            
+            generateBtn.addEventListener('click', function() {
+                // 1. 先校验名字是否为空（排除纯空格情况）
+                const nameInput = document.getElementById('name');
+                if (!nameInput.value.trim()) {
+                    alert('请填写角色名字（必填项）！');
+                    nameInput.focus(); // 光标自动定位到名字输入框，方便填写
+                    return; // 终止后续生成逻辑，不展示预览
+                }
+
+                // 2. 校验通过后，再获取所有输入值
+                const gender = document.getElementById('gender').value;
+                const name = nameInput.value.trim(); // 去除名字前后空格
+                const selectedTraits = Array.from(document.querySelectorAll('.checkbox-item input:checked'))
+                    .map(trait => trait.value)
+                    .join('、');
+                
+                const basicSettingText = document.getElementById('basic-setting').value || '暂无内容';
+                const backgroundText = document.getElementById('background').value || '暂无内容';
+                const introductionText = document.getElementById('introduction').value || '暂无内容';
+                const openingText = document.getElementById('opening').value || '暂无内容';
+                
+                // 3. 生成预览HTML
+                let previewHTML = `
+                    <p><strong>名字：</strong>${name}</p>
+                    <p><strong>性别：</strong>${gender}</p>
+                    <p><strong>性格特征：</strong>${selectedTraits || '未选择'}</p>
+                    
+                    <h3>📝 人物基础设定</h3>
+                    <p>${basicSettingText}</p>
+                    
+                    <h3>📖 人物故事背景</h3>
+                    <p>${backgroundText}</p>
+                    
+                    <h3>🎯 人物介绍</h3>
+                    <p>${introductionText}</p>
+                    
+                    <h3>💬 聊天开场白</h3>
+                    <p>${openingText}</p>
+                `;
+                
+                previewContent.innerHTML = previewHTML;
+                preview.style.display = 'block';
+                preview.scrollIntoView({ behavior: 'smooth' }); // 滚动到预览区
+            });
+            
+            // 图片保存功能（不变）
+            const saveJpgBtn = document.getElementById('save-jpg');
+            const savePngBtn = document.getElementById('save-png');
+            const saveTxtBtn = document.getElementById('save-txt');
+            
+            saveJpgBtn.addEventListener('click', () => saveAsImage('jpg'));
+            savePngBtn.addEventListener('click', () => saveAsImage('png'));
+            saveTxtBtn.addEventListener('click', saveAsTxt);
+            
+            function saveAsImage(format) {
+                if (!preview.style.display || preview.style.display === 'none') {
+                    alert('请先生成角色卡预览！');
+                    return;
+                }
+                
+                document.querySelector('.save-options').style.display = 'none';
+                document.querySelector('.quality-notice').style.display = 'none';
+                
+                html2canvas(document.getElementById('preview'), {
+                    scale: 3,
+                    useCORS: true,
+                    backgroundColor: null,
+                    logging: false
+                }).then(canvas => {
+                    document.querySelector('.save-options').style.display = 'flex';
+                    document.querySelector('.quality-notice').style.display = 'block';
+                    
+                    const link = document.createElement('a');
+                    link.download = `角色卡人设_${new Date().getTime()}.${format}`;
+                    link.href = format === 'jpg' ? canvas.toDataURL('image/jpeg', 0.95) : canvas.toDataURL('image/png');
+                    link.click();
+                });
+            }
+            
+            function saveAsTxt() {
+                if (!preview.style.display || preview.style.display === 'none') {
+                    alert('请先生成角色卡预览！');
+                    return;
+                }
+                
+                const previewContent = document.getElementById('preview-content');
+                const content = `
+角色卡人设
+====================
+${previewContent.querySelector('p:nth-child(1)').textContent}
+${previewContent.querySelector('p:nth-child(2)').textContent}
+${previewContent.querySelector('p:nth-child(3)').textContent}
+📝 人物基础设定
+----------------
+${previewContent.querySelector('h3:nth-child(4) + p').textContent}
+📖 人物故事背景
+----------------
+${previewContent.querySelector('h3:nth-child(6) + p').textContent}
+🎯 人物介绍
+----------------
+${previewContent.querySelector('h3:nth-child(8) + p').textContent}
+💬 聊天开场白
+----------------
+${previewContent.querySelector('h3:nth-child(10) + p').textContent}
+====================
+生成时间：${new Date().toLocaleString()}
+                `;
+                
+                const blob = new Blob([content], { type: 'text/plain;charset=utf-8' });
+                const link = document.createElement('a');
+                link.href = URL.createObjectURL(blob);
+                link.download = `角色卡人设_${new Date().getTime()}.txt`;
+                link.style.display = 'none';
+                
+                document.body.appendChild(link);
+                link.click();
+                
+                setTimeout(() => {
+                    document.body.removeChild(link);
+                    URL.revokeObjectURL(link.href);
+                }, 100);
+            }
+        });
+    </script>
+</body>
+</html>
